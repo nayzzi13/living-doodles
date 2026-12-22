@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Living Doodles</title>
+<meta name="description" content="Draw anything in a school notebook. It inflates into 3D, opens its eyes and walks away.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Shantell+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2342b8;--red:#d8242f;--paper:#fdfdff;--desk:#c98f55}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--desk);color:#1b2a6b;font:500 16px/1.4 "Shantell Sans","Comic Sans MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+[data-mode=draw] #c{cursor:none}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd94d;outline-offset:3px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:14px;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .25s;padding:0 12px env(safe-area-inset-bottom,0px)}
+.bar>*{pointer-events:auto}
+.off,[data-mode=draw] #live,[data-mode=live] #draw,[data-mode=race] #draw,[data-mode=race] #live{transform:translateY(130%);opacity:0;visibility:hidden;transition:transform .35s,opacity .25s,visibility 0s .35s}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.btn{min-height:50px;padding:0 22px;border-radius:26px;background:var(--paper);color:var(--ink);font-weight:700;font-size:17px;box-shadow:0 1px 0 #c9cfe8,0 6px 16px rgba(60,30,5,.28);transition:transform .15s}
+.btn:active{transform:translateY(2px) scale(.98)}
+.btn.main{background:var(--ink);color:#fff;font-size:20px;min-height:56px;padding:0 30px;box-shadow:0 1px 0 #142a80,0 8px 20px rgba(40,20,5,.35)}
+.btn.sq{width:50px;padding:0;display:grid;place-items:center}
+.btn:disabled{opacity:.45;cursor:default}
+#draw.demo .row{opacity:0;pointer-events:none}
+#live{padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+#pens{display:flex;align-items:flex-end;height:78px;overflow:hidden;padding:0 6px}
+#pens button{width:clamp(33px,9.4vw,42px);height:78px;display:grid;justify-items:center;align-items:end}
+#pens span{position:relative;display:block;width:25px;height:58px;border-radius:7px 7px 0 0;transform:translateY(14px);transition:transform .22s cubic-bezier(.3,1.6,.5,1);background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.5) 32%,rgba(255,255,255,0) 55%,rgba(0,0,0,.24)),linear-gradient(#f7f7fa 0 34%,var(--i) 34% 46%,#f7f7fa 46%)}
+#pens span::before{content:"";position:absolute;left:6px;right:6px;top:-9px;height:10px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.35) 35%,rgba(0,0,0,.25)),#e8e8ee}
+#pens span::after{content:"";position:absolute;left:9.5px;width:6px;top:-17px;height:9px;border-radius:4px 4px 0 0;background:var(--i)}
+#pens button:hover span{transform:translateY(8px)}
+#pens button[aria-pressed=true] span{transform:translateY(-1px)}
+#snd{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px))}
+#lang{position:fixed;right:calc(max(14px,env(safe-area-inset-right,0px)) + 60px);top:max(14px,env(safe-area-inset-top,0px));font-size:15px}
+#snd svg path:last-child{display:none}
+#snd[aria-pressed=false] svg path:last-child{display:block}
+#snd[aria-pressed=false] svg path:nth-child(2){display:none}
+#hint{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top,0px));transform:translate(-50%,calc(-100% - 60px));max-width:min(440px,calc(100vw - 150px));padding:11px 18px;border-radius:16px;background:#ffe66b;color:#3a2c00;text-align:center;box-shadow:0 5px 14px rgba(60,30,5,.25);transition:transform .4s cubic-bezier(.3,1.3,.5,1);pointer-events:none;text-wrap:balance}
+#hint.on{transform:translate(-50%,0)}
+#card{position:fixed;left:0;top:0;max-width:250px;padding:9px 15px 11px;border-radius:15px;background:var(--paper);box-shadow:0 6px 18px rgba(40,20,5,.28);opacity:0;pointer-events:none;transition:opacity .2s;will-change:transform;line-height:1.28;font-size:15px;text-align:center}
+#card.on{opacity:1}
+#card b{display:block;font:400 29px/1.05 "Marck Script","Segoe Script",cursive;color:var(--ink)}
+#count{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font:700 clamp(60px,24vw,220px)/1 "Shantell Sans","Comic Sans MS",sans-serif;color:var(--red);opacity:0;-webkit-text-stroke:10px #fff;paint-order:stroke fill}
+#count.on{animation:cd .62s ease-out}
+@keyframes cd{0%{opacity:0;transform:scale(1.7)}25%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:scale(.9)}}
+#board{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1deg);width:min(400px,calc(100vw - 32px));padding:22px 24px 24px;border-radius:5px;background:linear-gradient(90deg,transparent 45px,#ee9aa2 45px 46.5px,transparent 46.5px),repeating-linear-gradient(transparent 0 31px,#bcd2f3 31px 32px) 0 14px,var(--paper);box-shadow:0 18px 50px rgba(40,20,5,.42)}
+#board h2{margin:0 0 8px 38px;font:400 34px/1.1 "Marck Script","Segoe Script",cursive;color:var(--ink)}
+#board ol{list-style:none;margin:0 0 20px;padding:0}
+#board li{display:grid;grid-template-columns:38px 1fr auto;align-items:center;min-height:40px;font-size:18px}
+#board li i{font:400 30px/1 "Marck Script","Segoe Script",cursive;color:var(--red)}
+#board li b{justify-self:start;padding:1px 11px 2px;border-radius:12px;background:var(--k);color:#1c1c28}
+#fail{position:fixed;inset:0;display:grid;place-content:center;padding:24px;text-align:center;background:var(--paper)}
+@media(min-width:900px){#board{left:29%}}
+@media(max-width:999px){#hint{top:calc(max(14px,env(safe-area-inset-top,0px)) + 60px);transform:translate(-50%,calc(-100% - 120px))}}
+@media(max-width:600px){#hint{left:14px;right:14px;max-width:none;transform:translateY(calc(-100% - 120px))}#hint.on{transform:none}.bar{gap:10px}.btn{font-size:16px;padding:0 16px}.btn.sq{padding:0}.btn.main{font-size:17px;padding:0 19px}#board{top:auto;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%) rotate(-1deg)}}
+@media(prefers-reduced-motion:reduce){.bar,#hint,#pens span,.btn{transition:none}#count.on{animation-timing-function:step-end}}
+</style>
+</head>
+<body data-mode="draw">
+<h1 data-t="title">Живі каракулі</h1>
+<canvas id="c" tabindex="0" data-a="canvas" aria-label="Сторінка зошита. Малюй на ній мишкою або пальцем, і малюнок оживе."></canvas>
+<div id="hint" role="status"></div>
+<div id="card"><b></b><span></span></div>
+<div id="count" aria-hidden="true"></div>
+<button id="snd" class="btn sq" type="button" aria-pressed="true" aria-label="Вимкнути звук"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<button id="lang" class="btn sq" type="button" data-a="toOther" aria-label="Switch to English"><span data-t="other">EN</span></button>
+<div id="draw" class="bar">
+  <div class="row">
+    <button id="undo" class="btn sq" type="button" data-a="undo" aria-label="Прибрати останню лінію"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5L3.5 9.5 8 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
+    <button id="go" class="btn main" type="button" data-t="go">Оживити</button>
+    <button id="home" class="btn" type="button" data-t="home" hidden>Назад до каракуль</button>
+  </div>
+  <div id="pens" role="group" data-a="pens" aria-label="Фломастери"></div>
+</div>
+<div id="live" class="bar"><div class="row">
+  <button id="more" class="btn main" type="button" data-t="more">Намалювати свого</button>
+  <button id="race" class="btn" type="button" data-t="race">Перегони</button>
+</div></div>
+<section id="board" hidden data-a="boardLabel" aria-label="Результати перегонів"><h2 data-t="results">Фінал</h2><ol></ol><div class="row"><button id="again" class="btn main" type="button" data-t="again">Ще раз</button><button id="done" class="btn" type="button" data-t="done">Досить</button></div></section>
+<div id="fail" hidden><p data-t="fail">Цей браузер не вміє WebGL2, без нього каракулі не оживуть. Відкрий сторінку в Chrome, Edge, Firefox або Safari 15 і новіших.</p></div>
+<script src="js/lang.js"></script>
+<script src="js/shape.js"></script>
+<script src="js/critter.js"></script>
+<script src="js/render.js"></script>
+<script src="js/page.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
