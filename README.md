@@ -33,9 +33,12 @@ The times come from the session log and leave out the hours when the app was clo
 
 Dots inside the body become eyes. Write a name, and every letter wanders off on its own.
 
-|                                                                             |                                                                        |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| ![The word HELLO is written and its letters come alive](docs/hello.gif)     | ![Letters and a ball finish a race along the ruler](docs/race.jpg)     |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/hello.gif" alt="The word HELLO is written and its letters come alive" width="100%"></td>
+    <td width="50%"><img src="docs/race.jpg" alt="Letters and a ball finish a race along the ruler" width="100%"></td>
+  </tr>
+</table>
 
 Every step lands on the beat and plays a note of the current chord, so a crowd makes its own music. The eraser really does erase them, and they know it. In a race along the ruler, the teacher gives out the grades.
 
